@@ -1,0 +1,50 @@
+# 文件路径: .github/workflows/frontend-ci.yml
+# 描述: 这是一个为前端 uni-app 项目设计的 CI/CD 流水线。
+
+name: "前端CI与AI分析流水线"
+
+on:
+  push:
+    branches:
+      - main
+      - dev
+  workflow_dispatch:
+
+jobs:
+  run-e2e-tests:
+    runs-on: ubuntu-latest
+    steps:
+      - name: "1. 拉取代码"
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0 # 获取完整历史，用于生成 git diff
+
+      - name: "2. 设置 Node.js 环境"
+        uses: actions/setup-node@v4
+        with:
+          node-version: '18'
+
+      - name: "3. 安装依赖"
+        run: npm install
+
+      - name: "4. 运行 Cypress E2E 测试"
+        id: run_e2e
+        continue-on-error: true # 即使失败也继续，以便进行AI分析
+        run: npx cypress run --reporter junit --reporter-options "mochaFile=build/test-results/e2e/e2e-report-[hash].xml,toConsole=true"
+
+      - name: "5. 🚀 AI分析失败原因 (仅在测试失败时运行)"
+        if: steps.run_e2e.outcome == 'failure'
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+        run: |
+          # 确保脚本可在 Unix 环境下执行
+          sed -i 's/\r$//' ./scripts/analyze_frontend_failure.sh
+          chmod +x ./scripts/analyze_frontend_failure.sh
+          ./scripts/analyze_frontend_failure.sh
+
+      - name: "6. 📊 上报遥测数据到本地OpenSearch (总是运行)"
+        if: always()
+        run: |
+          sed -i 's/\r$//' ./scripts/upload_frontend_telemetry.sh
+          chmod +x ./scripts/upload_frontend_telemetry.sh
+          ./scripts/upload_frontend_telemetry.sh

@@ -1,0 +1,152 @@
+
+.image-button[data-v-bed35009] {
+  cursor: pointer;
+  background-image: url('../static/images/P_3_E_2.png');
+  background-size: cover;
+  background-repeat: no-repeat;
+  background-position: center;
+}
+
+
+.component-wrapper[data-v-87c60b04] {
+  position: relative;
+  top: 0px;
+  left: 0px;
+  width: 100%;
+  height: 100%;
+}
+
+
+/* 【新增】为 picker 的内部 view 添加样式 */
+.picker-display-box[data-v-a0c6aae4] {
+  box-sizing: border-box;
+  display: flex;
+  justify-content: space-between; /* 让文字和箭头分开 */
+  align-items: center;
+  width: 100%;
+  height: 100%;
+  padding: 0 8px;
+  background-color: #fff;
+  border: 1px solid #bbb;
+}
+.picker-text[data-v-a0c6aae4] {
+  font-family: PingFangSC-regular;
+  font-size: 15px;
+  color: #000;
+}
+
+/* 使用 CSS 绘制一个向下的三角形箭头 */
+.picker-arrow[data-v-a0c6aae4] {
+  width: 0;
+  height: 0;
+  border-left: 5px solid transparent;
+  border-right: 5px solid transparent;
+  border-top: 6px solid #888; /* 箭头的颜色 */
+}
+
+
+.component-wrapper[data-v-338e69b3] {
+  /* 原始代码中这里是 absolute，但为了在页面中正确布局，
+     通常组件本身不应定义 absolute，而是由父容器控制。
+     暂时保留，但建议后续优化。 */
+  position: absolute; 
+  top: 0px;
+  left: 0px;
+  width: 162px;
+  height: 162px;
+}
+
+
+/* 【修改】为 picker 的内部 view 添加样式，使其看起来像一个输入框 */
+.picker-view[data-v-ec959b2d] {
+  box-sizing: border-box;
+  display: flex;
+  /* 【修改】将 space-between 改为 flex-start，让文字左对齐 */
+  justify-content: flex-start;
+  align-items: center;
+  width: 100%;
+  height: 100%;
+  padding: 0 8px;
+  background-color: #fff;
+  border: 1px solid #bbb;
+}
+
+
+.searching-indicator[data-v-f74563ad] {
+  /* 可以添加一些基础样式以确保文本可见性 */
+  color: #333;
+  font-size: 14px;
+  text-align: center;
+}
+
+
+uni-button[data-v-798de3c8]:disabled {
+  opacity: 0.7;
+  cursor: not-allowed;
+}
+
+
+/* 纯 ASCII 注释，防止出现隐藏字符 */
+.page-container[data-v-4fdc3098] {
+  width: 100vw;
+  height: 100vh;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  background-color: #ffffff;
+}
+.content-wrapper[data-v-4fdc3098] {
+  position: relative;
+  width: 394px;
+  height: 852px;
+  overflow: hidden;
+  background-color: #ffffff;
+}
+.P_3_E_1[data-v-4fdc3098] {
+  position: absolute;
+  left: 59.5px;
+  top: 63px;
+  width: 264px;
+  height: 22px;
+  line-height: 22px;
+  font-size: 20px;
+  font-family: PingFangSC-bold;
+  color: #000;
+  text-align: left;
+  z-index: 1;
+}
+.P_3_E_13[data-v-4fdc3098] {
+  position: absolute;
+  left: 27px;
+  top: 400px;
+  width: 53px;
+  height: 22px;
+  line-height: 22px;
+  font-size: 15px;
+  font-family: PingFangSC-bold;
+  color: #000;
+  text-align: left;
+  z-index: 1;
+}
+.P_3_E_14[data-v-4fdc3098] {
+  position: absolute;
+  left: 27px;
+  top: 430px;
+  width: 80%;
+  height: 44px;
+  line-height: 22px;
+  font-size: 15px;
+  font-family: PingFangSC-regular;
+  color: #000;
+  text-align: left;
+  z-index: 1;
+}
+.P_3_E_15[data-v-4fdc3098] {
+  position: absolute;
+  left: 30%;
+  top: 530px;
+  width: 200px;
+  height: 200px;
+  background: url('../static/images/P_3_E_15.png') center / contain no-repeat;
+  z-index: 1;
+}

@@ -1,0 +1,228 @@
+
+.button-icon[data-v-1d63ab4e] {
+  width: 100%;
+  height: 100%;
+  display: block; /* 移除图片下方的额外空间 */
+}
+
+
+.input-element[data-v-37396ca4] {
+  width: 100%;
+  height: 100%;
+  color: inherit;
+  font-size: inherit; 
+  font-family: inherit; 
+  text-align: inherit; 
+  background-color: transparent;
+  border: none;
+  outline: none;
+}
+.input-element[data-v-37396ca4]::-webkit-input-placeholder {
+  color: rgba(175,146,106,0.8);
+}
+.input-element[data-v-37396ca4]::placeholder {
+  color: rgba(175,146,106,0.8);
+}
+
+
+.input-element[data-v-4f054239] {
+  width: 100%;
+  height: 100%;
+  color: inherit;
+  font-size: inherit;
+  font-family: inherit;
+  text-align: inherit;
+  background-color: transparent;
+  border: none;
+  outline: none;
+}
+#P_2_E_6[data-v-4f054239]::-webkit-input-placeholder {
+  color: rgba(175,146,106,1);
+}
+#P_2_E_6[data-v-4f054239]::placeholder {
+  color: rgba(175,146,106,1);
+}
+
+
+.email-input-container[data-v-c6bd4e84] {
+  position: absolute;
+  left: 46px;
+  top: 363px;
+  width: 296px;
+  height: 60px; 
+  z-index: 3;
+}
+.input-field[data-v-c6bd4e84] {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 40px;
+ 
+  padding: 0 15px;
+  line-height: 22px;
+  border-radius: 50px;
+  background-color: rgba(245,235,224,1);
+  color: rgba(175,146,106,1);
+  font-size: 15px;
+  text-align: center;
+  font-family: PingFangSC-regular;
+  border: 1px solid rgba(212,157,80,1);
+  box-sizing: border-box;
+  outline: none;
+}
+.input-field[data-v-c6bd4e84]::-webkit-input-placeholder {
+  color: rgba(175,146,106,1);
+}
+.input-field[data-v-c6bd4e84]::placeholder {
+  color: rgba(175,146,106,1);
+}
+.error-border[data-v-c6bd4e84] {
+  border-color: rgba(255,0,0,1) !important;
+}
+.error-message[data-v-c6bd4e84] {
+  position: absolute;
+  top: 43px; 
+  left: 0;
+  right: 0; 
+  line-height: 1;
+  color: rgba(255,0,0,1);
+  font-size: 13px;
+  text-align: center; 
+  font-family: 'SourceHanSansSC-regular';
+}
+
+
+.input-element[data-v-a5b714bd] {
+  width: 100%;
+  height: 100%;
+  color: rgba(175,146,106,1);
+  font-size: 15px;
+  font-family: 'PingFangSC-regular';
+  text-align: center;
+  background-color: transparent;
+  border: none;
+  outline: none;
+}
+#P_2_E_9[data-v-a5b714bd]::-webkit-input-placeholder {
+  color: rgba(175,146,106,1);
+}
+#P_2_E_9[data-v-a5b714bd]::placeholder {
+  color: rgba(175,146,106,1);
+}
+
+
+.input-element[data-v-8c30380c] {
+  width: 100%;
+  height: 100%;
+  color: rgba(175,146,106,1);
+  font-size: 15px;
+  font-family: 'PingFangSC-regular';
+  text-align: center;
+  background-color: transparent;
+  border: none;
+  outline: none;
+}
+#P_2_E_1[data-v-8c30380c]::-webkit-input-placeholder {
+  color: rgba(175,146,106,1);
+}
+#P_2_E_1[data-v-8c30380c]::placeholder {
+  color: rgba(175,146,106,1);
+}
+
+
+.input-field[data-v-bc455a6c] {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 40px;
+  padding: 0 15px;
+  line-height: 22px;
+  border-radius: 50px;
+  background-color: rgba(245,235,224,1);
+  color: rgba(175,146,106,1);
+  font-size: 15px;
+  text-align: center;
+  font-family: PingFangSC-regular;
+  border: 1px solid rgba(212,157,80,1);
+  box-sizing: border-box;
+  outline: none;
+}
+.input-field[data-v-bc455a6c]::-webkit-input-placeholder {
+  color: rgba(175,146,106,1);
+}
+.input-field[data-v-bc455a6c]::placeholder {
+  color: rgba(175,146,106,1);
+}
+.error-border[data-v-bc455a6c] {
+  border-color: rgba(255,0,0,1) !important;
+}
+.error-message[data-v-bc455a6c] {
+  position: absolute;
+  top: 43px; /* 位于输入框下方 */
+  left: 0;
+  right: 0;
+  line-height: 1;
+  color: rgba(255,0,0,1);
+  font-size: 13px;
+  text-align: center;
+  font-family: 'SourceHanSansSC-regular';
+}
+
+
+.hidden-checkbox[data-v-b17742d8] {
+  position: absolute;
+  opacity: 0;
+  width: 0;
+  height: 0;
+}
+
+
+/* 重置 uni-app 按钮的默认样式 */
+.uni-button-reset[data-v-866b1ed7] {
+  padding: 0;
+  margin: 0;
+}
+.uni-button-reset[data-v-866b1ed7]::after {
+  border: none;
+}
+
+
+.page-container[data-v-64473006] {
+  width: 100vw;
+  height: 100vh;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  background: linear-gradient(180deg, rgba(233,157,66,1) 0%,rgba(255,255,255,1) 100%);
+}
+.content-wrapper[data-v-64473006] {
+  position: relative;
+  width: 394px;
+  height: 852px;
+  overflow: hidden;
+}
+#P_2_E_3[data-v-64473006] {
+  position: absolute;
+  left: 47px;
+  top: 117px;
+  width: 320px;
+  height: 39px;
+  line-height: 39px;
+  color: rgba(255, 255, 255, 1);
+  font-size: 28px;
+  text-align: left;
+  font-family: SourceHanSansSC-bold;
+  z-index: 2;
+}
+#P_2_E_4[data-v-64473006] {
+  position: absolute;
+  left: 29.5px;
+  top: 200px;
+  width: 328px;
+  height: 446px;
+  border-radius: 30px;
+  background: linear-gradient(180deg, rgba(255, 255, 255, 1) 0%, rgba(255, 255, 255, 0) 100%);
+  z-index: 2;
+}

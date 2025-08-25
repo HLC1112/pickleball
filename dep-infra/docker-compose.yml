@@ -1,0 +1,12 @@
+version: '3.8'
+services:
+  monitor:
+    image: node:18-alpine
+    working_dir: /app
+    command: ["node", "dep-infra/cicd-monitor-server.js"]
+    volumes:
+      - ..:/app
+    environment:
+      - CICD_MONITOR_PORT=8901
+    ports:
+      - "8901:8901"

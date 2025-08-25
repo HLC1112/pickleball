@@ -1,0 +1,19 @@
+/**
+ * @file <%= component.componentId %>_U9_DOMAIN.ts
+ * @description Auto-generated. Defines the public contract for the <%= component.componentName %> component.
+ */
+
+// Defines the properties accepted by the component.
+export const buttonProps = {
+<% component.props.forEach(prop => { -%>
+  // [核心修正3] 将 type 的值从 "boolean" 变为 "Boolean"
+  <%= prop.name %>: { type: <%- prop.type.charAt(0).toUpperCase() + prop.type.slice(1) %>, default: <%= prop.defaultValue %> },
+<% }); -%>
+};
+
+// Defines the events emitted by the component.
+export const buttonEmits = {
+<% component.emits.forEach(emit => { -%>
+  <%= emit.eventName %>: (event: <%- emit.payload.type %>) => true,
+<% }); -%>
+};

@@ -1,0 +1,46 @@
+{
+  "hash": "a41e6053",
+  "configHash": "99c38469",
+  "lockfileHash": "a0822c91",
+  "browserHash": "9c5dad00",
+  "optimized": {
+    "element-plus": {
+      "src": "../../../../../node_modules/element-plus/es/index.mjs",
+      "file": "element-plus.js",
+      "fileHash": "45f32542",
+      "needsInterop": false
+    },
+    "@vueuse/core": {
+      "src": "../../../../../node_modules/@vueuse/core/index.mjs",
+      "file": "@vueuse_core.js",
+      "fileHash": "e9245532",
+      "needsInterop": false
+    },
+    "element-plus/es/components/input/src/utils": {
+      "src": "../../../../../node_modules/element-plus/es/components/input/src/utils.mjs",
+      "file": "element-plus_es_components_input_src_utils.js",
+      "fileHash": "733a499e",
+      "needsInterop": false
+    },
+    "element-plus/es/components/checkbox/src/composables/use-checkbox": {
+      "src": "../../../../../node_modules/element-plus/es/components/checkbox/src/composables/use-checkbox.mjs",
+      "file": "element-plus_es_components_checkbox_src_composables_use-checkbox.js",
+      "fileHash": "fa06686a",
+      "needsInterop": false
+    }
+  },
+  "chunks": {
+    "chunk-7LHIZJJZ": {
+      "file": "chunk-7LHIZJJZ.js"
+    },
+    "chunk-TJJLW45O": {
+      "file": "chunk-TJJLW45O.js"
+    },
+    "chunk-N447GPHD": {
+      "file": "chunk-N447GPHD.js"
+    },
+    "chunk-WCDBKPPX": {
+      "file": "chunk-WCDBKPPX.js"
+    }
+  }
+}

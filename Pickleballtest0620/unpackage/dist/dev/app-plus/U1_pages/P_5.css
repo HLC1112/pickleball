@@ -1,0 +1,146 @@
+
+.page-container[data-v-82a571e1] {
+  width: 100vw;
+  height: 100vh;
+  background-color: rgba(239, 239, 239, 1);
+  display: flex;
+  justify-content: center;
+  align-items: center;
+}
+.content-wrapper[data-v-82a571e1] {
+  position: relative;
+  width: 393px;
+  height: 852px;
+  overflow: hidden;
+}
+.root-element[data-v-82a571e1] {
+  width: 393px;
+  height: 852px;
+  line-height: 20px;
+  background-color: rgba(239, 239, 239, 1);
+  color: rgba(16, 16, 16, 1);
+  font-size: 14px;
+  text-align: center;
+  font-family: 'PingFangSC-regular';
+  position: absolute;
+}
+.logo[data-v-82a571e1] {
+  left: 104.36px;
+  top: 73.28px;
+  width: 65px;
+  height: 59px;
+  position: absolute;
+  /* 新增的背景图样式 */
+  background-image: url('../static/images/P_5_E_2.png');
+  background-size: contain;
+  background-repeat: no-repeat;
+  background-position: center;
+}
+.page-title[data-v-82a571e1] {
+  left: 165.5px;
+  top: 86px;
+  width: 110px;
+  height: 39px;
+  line-height: 39px;
+  color: rgba(0, 0, 0, 1);
+  font-size: 28px;
+  text-align: left;
+  font-family: 'PingFangSC-bold';
+  position: absolute;
+}
+.voice-label[data-v-82a571e1] {
+  left: 46.5px;
+  top: 176px;
+  width: 100%;
+  height: 25px;
+  line-height: 25px;
+  color: rgba(0, 0, 0, 1);
+  font-size: 18px;
+  text-align: left;
+  font-family: 'PingFangSC-regular';
+  position: absolute;
+}
+.max-score-label[data-v-82a571e1] {
+  left: 46.5px;
+  top: 242px;
+  width: 100%;
+  height: 25px;
+  line-height: 25px;
+  color: rgba(0, 0, 0, 1);
+  font-size: 18px;
+  text-align: left;
+  font-family: 'PingFangSC-regular';
+  position: absolute;
+}
+.win-by-label[data-v-82a571e1] {
+  left: 46.5px;
+  top: 306px;
+  width: 100%;
+  height: 25px;
+  line-height: 25px;
+  color: rgba(0, 0, 0, 1);
+  font-size: 18px;
+  text-align: left;
+  font-family: 'PingFangSC-regular';
+  position: absolute;
+}
+.change-ends-label[data-v-82a571e1] {
+  left: 46.5px;
+  top: 370px;
+  width: 100%;
+  height: 25px;
+  line-height: 25px;
+  color: rgba(0, 0, 0, 1);
+  font-size: 18px;
+  text-align: left;
+  font-family: 'PingFangSC-regular';
+  position: absolute;
+}
+.mask-input-label[data-v-82a571e1] {
+  left: 46.5px;
+  top: 434px;
+  width: 100%;
+  height: 25px;
+  line-height: 25px;
+  color: rgba(0, 0, 0, 1);
+  font-size: 18px;
+  text-align: left;
+  font-family: 'PingFangSC-regular';
+  position: absolute;
+}
+.lock-roc-label[data-v-82a571e1] {
+  left: 46.5px;
+  top: 496px;
+  width: 100%;
+  height: 25px;
+  line-height: 25px;
+  color: rgba(0, 0, 0, 1);
+  font-size: 18px;
+  text-align: left;
+  font-family: 'PingFangSC-regular';
+  position: absolute;
+}
+.battery-alarm-label[data-v-82a571e1] {
+  left: 46.5px;
+  top: 560px;
+  width: 100%;
+  height: 25px;
+  line-height: 25px;
+  color: rgba(0, 0, 0, 1);
+  font-size: 18px;
+  text-align: left;
+  font-family: 'PingFangSC-regular';
+  position: absolute;
+}
+.fun-time-id-label[data-v-82a571e1] {
+  left: 46.5px;
+  top: 623px;
+  width: 100%;
+  height: 25px;
+  line-height: 25px;
+  color: rgba(0, 0, 0, 1);
+  font-size: 18px;
+  text-align: left;
+  font-family: 'PingFangSC-regular';
+  position: absolute;
+}

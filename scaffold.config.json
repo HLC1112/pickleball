@@ -1,0 +1,100 @@
+{
+  "dtos": {
+    "bleService": {
+      "filePath": "U13_dto/P_3_DTO.ts",
+      "behaviors": [
+        "CONNECT_DEVICE",
+        "DISCONNECT_DEVICE",
+        "PAGE_3_CLOSE",
+        "PAGE_3_INIT_SCAN",
+        "SELECT_LEFT_TEAM",
+        "SELECT_RIGHT_TEAM",
+        "MANUAL_SCAN"
+      ],
+      "definitions": [
+        {
+          "name": "BaseBehaviorDTO",
+          "description": "适用于那些只需要一个 'behavior' 字段，没有额外数据的操作。",
+          "behaviors": [
+            "PAGE_3_CLOSE",
+            "PAGE_3_INIT_SCAN",
+            "MANUAL_SCAN"
+          ],
+          "props": {}
+        },
+        {
+          "name": "DeviceActionDTO",
+          "description": "适用于需要操作特定 'deviceId' 的行为，如连接和断开。",
+          "behaviors": [
+            "CONNECT_DEVICE",
+            "DISCONNECT_DEVICE"
+          ],
+          "props": {
+            "deviceId": "string"
+          }
+        },
+        {
+          "name": "SelectTeamDTO",
+          "description": "适用于选择左侧或右侧队伍的行为。",
+          "behaviors": [
+            "SELECT_LEFT_TEAM",
+            "SELECT_RIGHT_TEAM"
+          ],
+          "props": {
+            "teamName": "string"
+          }
+        }
+      ]
+    }
+  },
+  "coreServices": {
+    "dispatcher": {
+      "filePath": "src/U10_service/S_1/S_1_M_4_U2_components.ts",
+      "dtoSet": "bleService"
+    }
+  },
+  "componentServices": {
+    "P_6_C_1": {
+      "basePath": "src/U2_components/P_6/P_6_C_1",
+      "dispatcher": {
+        "serviceFunction": "disconnectDevice",
+        "behavior": "DISCONNECT_DEVICE",
+        "dto": "DeviceActionDTO",
+        "params": {
+          "deviceId": "string"
+        }
+      }
+    },
+    "P_6_C_2": {
+      "basePath": "src/U2_components/P_6/P_6_C_2",
+      "dispatcher": {
+        "serviceFunction": "disconnectDevice",
+        "behavior": "DISCONNECT_DEVICE",
+        "dto": "DeviceActionDTO",
+        "params": {
+          "deviceId": "string"
+        }
+      }
+    },
+    "P_6_C_3": {
+      "basePath": "src/U2_components/P_6/P_6_C_3",
+      "dispatcher": {
+        "serviceFunction": "connectDevice",
+        "behavior": "CONNECT_DEVICE",
+        "dto": "DeviceActionDTO",
+        "params": {
+          "deviceId": "string"
+        }
+      }
+    },
+    "P_6_C_4": {
+      "basePath": "src/U2_components/P_6/P_6_C_4",
+      "dispatcher": {
+        "serviceFunction": "scanForDevices",
+        "behavior": "MANUAL_SCAN",
+        "dto": "BaseBehaviorDTO",
+        "params": {}
+      }
+    }
+  }
+}

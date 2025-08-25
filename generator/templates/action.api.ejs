@@ -1,0 +1,43 @@
+/**
+ * @file <%= service.executionFlow.find(s => s.step === 'callApi').api.functionName %>.ts
+ * @description Auto-generated. Encapsulates the API call for the <%= service.serviceName %> service.
+ */
+import { apiClient } from '../../../U3_api/apiClient';
+<% const requestDtoName = `${service.serviceName}RequestDTO`; %>
+<% const responseDtoName = `${service.serviceName}ResponseDTO`; %>
+
+// Defines the shape of the request payload
+export interface <%= requestDtoName %> {
+<% service.executionFlow.find(s => s.step === 'callApi').api.requestBody.forEach(field => { -%>
+  <%= field.name %>: string; // 将类型修正为 string
+<% }); -%>
+}
+
+// Defines the shape of the successful response data
+export interface <%= responseDtoName %> {
+<% service.executionFlow.find(s => s.step === 'callApi').api.response.success.forEach(field => { -%>
+  <%= field.name %>: <%- field.type %>;
+<% }); -%>
+}
+
+export async function <%= api.functionName %>(payload: <%= requestDtoName %>): Promise<<%= responseDtoName %>> {
+  console.log('[API] Calling <%= api.urlPath %> with payload:', payload);
+  try {
+    const responseWrapper = await apiClient.<%= api.httpMethod.toLowerCase() %>('<%= api.urlPath %>', payload);
+
+    // [核心修正2] 不再直接返回 response，而是从包装器中提取数据
+    if (responseWrapper && responseWrapper.<%= api.response.success[0].name %>) {
+      // 构造一个严格符合 DTO 接口的纯数据对象并返回
+      return {
+<% api.response.success.forEach(field => { -%>
+        <%= field.name %>: responseWrapper.<%= field.name %>,
+<% }); -%>
+      };
+    } else {
+      throw new Error(responseWrapper.reason || 'Invalid API response');
+    }
+  } catch (error: any) {
+    console.error('[API] Request for <%= api.functionName %> failed:', error.message);
+    throw error;
+  }
+}

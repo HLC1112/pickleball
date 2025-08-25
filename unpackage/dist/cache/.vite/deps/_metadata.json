@@ -1,0 +1,31 @@
+{
+  "hash": "5a3deebf",
+  "configHash": "42cc0fd2",
+  "lockfileHash": "acac29c1",
+  "browserHash": "19d410cb",
+  "optimized": {
+    "@vueuse/core": {
+      "src": "../../../../../node_modules/@vueuse/core/index.mjs",
+      "file": "@vueuse_core.js",
+      "fileHash": "160a02ee",
+      "needsInterop": false
+    },
+    "mitt": {
+      "src": "../../../../../node_modules/mitt/dist/mitt.mjs",
+      "file": "mitt.js",
+      "fileHash": "a4ebb69d",
+      "needsInterop": false
+    },
+    "xstate": {
+      "src": "../../../../../node_modules/xstate/dist/xstate.development.esm.js",
+      "file": "xstate.js",
+      "fileHash": "5471b8dc",
+      "needsInterop": false
+    }
+  },
+  "chunks": {
+    "chunk-F5QR3K72": {
+      "file": "chunk-F5QR3K72.js"
+    }
+  }
+}

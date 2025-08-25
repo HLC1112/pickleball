@@ -1,0 +1,67 @@
+
+/* 1) 根容器：100vw/100vh，安全区适配 */
+.page-container[data-v-b72aa287] {
+  width: 100vw;
+  height: 100vh;
+  min-height: 100vh;
+  display: flex;
+  background-color: #f3f4f6;
+  padding-top: calc(env(safe-area-inset-top, 0px) + 12px);
+  padding-bottom: calc(env(safe-area-inset-bottom, 0px) + 12px);
+  padding-left: 12px;
+  padding-right: 12px;
+  box-sizing: border-box;
+}
+
+/* 2) 内容容器：间距拉大为 24px，整体更舒展 */
+.content-wrapper[data-v-b72aa287] {
+  flex: 1 1 auto;
+  width: 100%;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: 24px;                 /* ← 从 16px 提到 24px */
+  overflow-y: auto;
+  background-color: #ffffff;
+  border-radius: 16px;
+  box-shadow: 0 4px 14px rgba(0,0,0,0.06);
+  box-sizing: border-box;
+  padding: 20px;             /* ← 内边距略增 */
+}
+
+/* 3) 标题 */
+.title[data-v-b72aa287] {
+  font-size: 24px;
+  line-height: 30px;
+  font-weight: 700;
+  color: #111827;
+  text-align: left;
+  padding: 4px 2px 8px 2px;
+}
+
+/* 4) ROC 外框（最外层卡片）：放大高度与留白，增加层次感 */
+.roc-section[data-v-b72aa287] {
+  width: 100%;
+  background-color: #fafafa;
+  border: 1px solid #e8e8e8;
+  border-radius: 14px;       /* 圆角略大 */
+  padding: 16px 14px;        /* 纵向留白更足 */
+  box-sizing: border-box;
+  box-shadow: 0 6px 14px rgba(0,0,0,0.05);
+  display: flex;
+  flex-direction: column;
+  row-gap: 12px;
+  /* 关键：让每个外框“看起来更大” */
+  min-height: clamp(140px, 18vh, 260px);
+}
+
+/* 横屏适配：外框再高一些，避免显得挤 */
+@media (orientation: landscape) {
+.content-wrapper[data-v-b72aa287] {
+    padding: 18px 20px;
+    gap: 22px;
+}
+.roc-section[data-v-b72aa287] {
+    min-height: clamp(140px, 22vh, 320px);
+}
+}

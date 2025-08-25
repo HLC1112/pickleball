@@ -1,0 +1,104 @@
+
+uni-button[data-v-d2a1b4ed]:disabled {
+  cursor: not-allowed;
+  opacity: 0.7;
+}
+.is-loading[data-v-d2a1b4ed] {
+  animation: spin-d2a1b4ed 1s linear infinite;
+}
+@keyframes spin-d2a1b4ed {
+from { transform: rotate(0deg);
+}
+to   { transform: rotate(-360deg);
+}
+}
+
+
+.dropdown-item[data-v-b1ef21ce]:hover {
+  background-color: rgba(55, 127, 127, 0.8);
+}
+.dropdown-item[data-v-b1ef21ce]:last-child {
+  border-bottom: none;
+}
+
+
+/* 可选：为球的出现和消失添加过渡效果 */
+.v-enter-active[data-v-8946df5b],
+.v-leave-active[data-v-8946df5b] {
+  transition: opacity 0.3s ease;
+}
+.v-enter-from[data-v-8946df5b],
+.v-leave-to[data-v-8946df5b] {
+  opacity: 0;
+}
+
+
+.v-enter-active[data-v-b67da1cd],
+.v-leave-active[data-v-b67da1cd] {
+  transition: opacity 0.3s ease;
+}
+.v-enter-from[data-v-b67da1cd],
+.v-leave-to[data-v-b67da1cd] {
+  opacity: 0;
+}
+
+
+.v-enter-active[data-v-2ddf0b7a],
+.v-leave-active[data-v-2ddf0b7a] {
+  transition: opacity 0.3s ease;
+}
+.v-enter-from[data-v-2ddf0b7a],
+.v-leave-to[data-v-2ddf0b7a] {
+  opacity: 0;
+}
+
+
+.v-enter-active[data-v-1e2c1e7e],
+.v-leave-active[data-v-1e2c1e7e] {
+  transition: opacity 0.3s ease;
+}
+.v-enter-from[data-v-1e2c1e7e],
+.v-leave-to[data-v-1e2c1e7e] {
+  opacity: 0;
+}
+
+
+.v-enter-active[data-v-00c09828],
+.v-leave-active[data-v-00c09828] { transition: opacity 0.3s ease;
+}
+.v-enter-from[data-v-00c09828],
+.v-leave-to[data-v-00c09828] { opacity: 0;
+}
+
+
+.page-container[data-v-676e6d73] {
+  width: 100vw;
+  height: 100vh;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  background-color: #000;
+}
+.page-container[data-v-676e6d73]::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background: url('../static/images/P_1_E_22.png');
+  background-size: cover;
+  background-position: center;
+  filter: blur(20px);
+}
+.content-wrapper[data-v-676e6d73] {
+  position: relative;
+  width: 394px;
+  height: 854px;
+  overflow: hidden;
+  background-image: url('../static/images/P_4_E_1.png');
+  background-size: 100% 100%;
+  background-position: center;
+  background-repeat: no-repeat;
+}
+

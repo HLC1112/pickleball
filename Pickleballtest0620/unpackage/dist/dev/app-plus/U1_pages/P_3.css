@@ -1,0 +1,109 @@
+
+.image-button[data-v-bed35009] {
+  cursor: pointer;
+  background-image: url('../static/images/P_3_E_2.png');
+  background-size: cover;
+  background-repeat: no-repeat;
+  background-position: center;
+}
+
+
+.component-wrapper[data-v-87c60b04] {
+  position: relative;
+  width: 100%;
+  height: 100%;
+}
+
+
+/* Basic styling for the select element can be added here if needed */
+select[data-v-a0c6aae4] {
+  box-sizing: border-box;
+}
+
+
+.component-wrapper[data-v-338e69b3] {
+  position: absolute;
+  top: 0px;
+  left: 0px;
+  width: 162px;
+  height: 162px;
+}
+
+
+select[data-v-ec959b2d] {
+  box-sizing: border-box;
+}
+
+
+uni-button[data-v-798de3c8]:disabled {
+  opacity: 0.7;
+  cursor: not-allowed;
+}
+
+
+.page-container[data-v-4fdc3098] {
+  width: 100vw;
+  height: 100vh;
+  display: flex;
+  background-color: #FFFFFF;
+  justify-content: center;
+  align-items: center;
+}
+.content-wrapper[data-v-4fdc3098] {
+  position: relative;
+  width: 394px;
+  height: 852px;
+  overflow: hidden;
+  background-color: #FFFFFF;
+}
+.P_3_E_1[data-v-4fdc3098] {
+  position: absolute;
+  left: 59.5px;
+  top: 63px;
+  width: 264px;
+  height: 22px;
+  line-height: 22px;
+  color: rgba(0,0,0,1);
+  font-size: 20px;
+  text-align: left;
+  font-family: PingFangSC-bold;
+  z-index: 1;
+}
+.P_3_E_13[data-v-4fdc3098] {
+  position: absolute;
+  left: 27px;
+  top: 400px;
+  width: 53px;
+  height: 22px;
+  line-height: 22px;
+  color: rgba(0,0,0,1);
+  font-size: 15px;
+  text-align: left;
+  font-family: PingFangSC-bold;
+  z-index: 1;
+}
+.P_3_E_14[data-v-4fdc3098] {
+  position: absolute;
+  left: 27px;
+  top: 430px;
+  width: 80%;
+  height: 44px;
+  line-height: 22px;
+  color: rgba(0,0,0,1);
+  font-size: 15px;
+  text-align: left;
+  font-family: PingFangSC-regular;
+  z-index: 1;
+}
+.P_3_E_15[data-v-4fdc3098] {
+  position: absolute;
+  left: 30%;
+  top: 530px;
+  width: 200px;
+  height: 200px;
+  z-index: 1;
+  background-image: url('../static/images/P_3_E_15.png');
+  background-size: contain;
+  background-repeat: no-repeat;
+  background-position: center;
+}

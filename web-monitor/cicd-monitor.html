@@ -1,0 +1,767 @@
+<!-- Filename: cicd-monitor.html -->
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title> CI/CD 可视化监控平台</title>
+
+  <!-- UI libs (可离线运行；如外网被拦截，本页脚本已做兜底，不会因缺库而报错) -->
+  <link href="https://unpkg.com/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link href="https://unpkg.com/@fortawesome/fontawesome-free@6.5.1/css/all.min.css" rel="stylesheet">
+
+  <style>
+    :root {
+      --bg: #f5f7fb;
+      --card: #ffffff;
+      --grad-a: #4285f4;
+      --grad-b: #34a853;
+      --text-1: #2b2f36;
+      --text-2: #6b7280;
+      --border: #e5e7eb;
+      --ok: #22c55e;
+      --fail: #ef4444;
+      --warn: #f59e0b;
+      --muted: #94a3b8;
+    }
+    html, body { height: 100%; }
+    body {
+      background: var(--bg);
+      font-family: "Microsoft YaHei", "Segoe UI", system-ui, -apple-system, Roboto, Helvetica, Arial, "PingFang SC", "Hiragino Sans GB", "Noto Sans CJK SC", "Source Han Sans SC", "WenQuanYi Micro Hei", sans-serif;
+    }
+
+    /* Header */
+    .header {
+      background: linear-gradient(120deg, var(--grad-a) 0%, var(--grad-b) 100%);
+      color: #fff;
+      padding: 12px 0;
+      box-shadow: 0 2px 10px rgba(0,0,0,.08);
+    }
+    .header .title { font-size: 18px; font-weight: 700; margin: 0; }
+    .header .sub { font-size: 12px; opacity: .85; margin: 0; }
+
+    /* Columns */
+    .pane { background: var(--card); border-radius: 10px; box-shadow: 0 2px 10px rgba(15, 23, 42, .04); }
+    .pane-body { height: calc(100vh - 140px); overflow: auto; }
+
+    /* Left list */
+    .list-head { border-bottom: 1px solid var(--border); padding: 10px 12px; }
+    .counter .badge { font-size: 11px; padding: 5px 7px; }
+
+    .event-item { border-bottom: 1px solid var(--border); padding: 10px 12px; cursor: pointer; transition: background .2s; }
+    .event-item:hover { background: #f8fafc; }
+    .event-item.active { background: #e8f1ff; border-left: 3px solid #3b82f6; }
+    .event-title { font-weight: 600; color: var(--text-1); }
+    .event-sub { font-size: 12px; color: var(--text-2); }
+
+    .pill { font-size: 10px; border-radius: 10px; padding: 2px 6px; line-height: 1.6; }
+    .pill-ok { background: #dcfce7; color: #166534; }
+    .pill-run { background: #e0f2fe; color: #075985; }
+    .pill-fail { background: #fee2e2; color: #991b1b; }
+    .pill-warn { background: #fef3c7; color: #92400e; }
+
+    /* Tabs area */
+    .tab-pane .card { border: 1px solid var(--border); }
+    .json-viewer {
+      background: #0b1020; color: #d1d5db; border-radius: 8px; padding: 12px; font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
+      font-size: 12px; white-space: pre; overflow: auto; max-height: 420px;
+    }
+
+    /* Trace Timeline */
+    .timeline { position: relative; margin: 10px 0 10px 28px; }
+    .timeline::before { content: ""; position: absolute; left: 8px; top: 0; bottom: 0; width: 2px; background: #e5e7eb; }
+    .tl-item { position: relative; margin: 0 0 12px 0; }
+    .tl-dot { position: absolute; left: -4px; top: 2px; width: 18px; height: 18px; border-radius: 50%; display: grid; place-items: center; color: #fff; font-size: 10px; }
+    .dot-cmd { background: #2563eb; }
+    .dot-evt { background: #10b981; }
+    .dot-api { background: #f59e0b; }
+    .tl-card { margin-left: 18px; border: 1px solid var(--border); border-radius: 8px; padding: 8px 10px; background: #fff; }
+    .tl-title { font-weight: 600; margin: 0 0 4px; }
+    .tl-meta { font-size: 12px; color: var(--text-2); margin: 0; }
+    .tl-btns .btn-sm { padding: 2px 6px; font-size: 12px; }
+
+    /* Empty hints */
+    .empty {
+      color: var(--muted);
+      text-align: center;
+      padding: 48px 10px;
+    }
+    .empty i { font-size: 42px; margin-bottom: 10px; opacity: .75; }
+
+    /* Misc */
+    .icon-btn { border-radius: 7px; font-weight: 600; }
+    .soft { color: var(--text-2); font-size: 12px; }
+  </style>
+</head>
+<body>
+
+  <!-- Header -->
+  <div class="header">
+    <div class="container-fluid">
+      <div class="d-flex align-items-center justify-content-between">
+        <div class="d-flex align-items-center">
+          <i class="fa-solid fa-flask me-3" style="font-size:22px"></i>
+          <div>
+            <p class="title mb-0">DEP 单元测试与 CI/CD 可视化监控平台</p>
+            <p class="sub mb-0">Unit Test Monitoring · CMD→EVT 调用链追踪 · Realtime Telemetry</p>
+          </div>
+        </div>
+        <div class="d-flex gap-2">
+          <button class="btn btn-light icon-btn" id="refreshBtn"><i class="fa-solid fa-rotate me-1"></i>刷新</button>
+          <button class="btn btn-success icon-btn" id="startBtn"><i class="fa-solid fa-play me-1"></i>开始监控</button>
+          <button class="btn btn-danger icon-btn d-none" id="stopBtn"><i class="fa-solid fa-stop me-1"></i>停止监控</button>
+          <button class="btn btn-warning icon-btn" id="exportBtn"><i class="fa-solid fa-file-arrow-down me-1"></i>导出数据</button>
+          <button class="btn btn-info icon-btn" id="settingsBtn"><i class="fa-solid fa-gear me-1"></i>设置</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="container-fluid mt-3">
+    <div class="row g-3">
+      <!-- Left: Event list -->
+      <div class="col-lg-4">
+        <div class="pane">
+          <div class="list-head d-flex align-items-center justify-content-between">
+            <div class="d-flex align-items-center gap-2">
+              <i class="fa-solid fa-stream text-primary"></i>
+              <strong>测试事件流</strong>
+              <span class="soft">（按时间降序）</span>
+            </div>
+            <div class="counter">
+              <span class="badge text-bg-success" id="succCount">0</span>
+              <span class="badge text-bg-danger" id="failCount">0</span>
+              <span class="badge text-bg-warning text-dark" id="warnCount">0</span>
+            </div>
+          </div>
+          <div id="eventList" class="pane-body">
+            <div class="empty">
+              <i class="fa-solid fa-flask"></i>
+              <div>等待测试事件…</div>
+              <div class="soft mt-1">提示：首次使用先开启 Demo 流（离线可用）</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Right: Tabs -->
+      <div class="col-lg-8">
+        <div class="pane">
+          <ul class="nav nav-tabs px-2 pt-2" role="tablist">
+            <li class="nav-item"><button class="nav-link active" data-bs-toggle="tab" data-bs-target="#tab-details" type="button">
+              <i class="fa-solid fa-circle-info me-1"></i>测试详情
+            </button></li>
+            <li class="nav-item"><button class="nav-link" data-bs-toggle="tab" data-bs-target="#tab-trace" type="button">
+              <i class="fa-solid fa-route me-1"></i>调用链追踪
+            </button></li>
+            <li class="nav-item"><button class="nav-link" data-bs-toggle="tab" data-bs-target="#tab-stats" type="button">
+              <i class="fa-solid fa-chart-line me-1"></i>统计信息
+            </button></li>
+          </ul>
+          <div class="tab-content pane-body" id="tabContent">
+            <!-- Details -->
+            <div class="tab-pane fade show active" id="tab-details">
+              <div id="detailsPane" class="p-3">
+                <div class="empty">
+                  <i class="fa-regular fa-hand-pointer"></i>
+                  <div>请从左侧选择一个测试事件查看详情</div>
+                </div>
+              </div>
+            </div>
+            <!-- Trace -->
+            <div class="tab-pane fade" id="tab-trace">
+              <div id="tracePane" class="p-3">
+                <div class="empty">
+                  <i class="fa-solid fa-route"></i>
+                  <div>选择事件后将展示“谁发（CMD）→ 谁收（EVT/API）”的完整链路</div>
+                </div>
+              </div>
+            </div>
+            <!-- Stats -->
+            <div class="tab-pane fade" id="tab-stats">
+              <div class="p-3">
+                <div class="row g-3">
+                  <div class="col-md-6">
+                    <div class="card">
+                      <div class="card-header"><strong>总体统计</strong></div>
+                      <div class="card-body" id="statsOverall"><span class="soft">暂无数据</span></div>
+                    </div>
+                  </div>
+                  <div class="col-md-6">
+                    <div class="card">
+                      <div class="card-header"><strong>按类型统计</strong></div>
+                      <div class="card-body" id="statsByType"><span class="soft">暂无数据</span></div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div><!-- right -->
+    </div>
+  </div>
+
+  <!-- JSON Modal -->
+  <div class="modal fade" id="jsonModal" tabindex="-1">
+    <div class="modal-dialog modal-xl modal-dialog-scrollable">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h5 class="modal-title">JSON 详情</h5>
+          <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+        </div>
+        <div class="modal-body"><pre class="json-viewer" id="jsonViewer">{}</pre></div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">关闭</button>
+          <button type="button" class="btn btn-primary" id="copyJsonBtn">复制 JSON</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Settings Modal -->
+  <div class="modal fade" id="settingsModal" tabindex="-1">
+    <div class="modal-dialog  modal-lg">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h5 class="modal-title">系统设置</h5>
+          <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+        </div>
+        <div class="modal-body">
+          <div class="row g-3">
+            <div class="col-md-12">
+              <div class="form-check form-switch">
+                <input class="form-check-input" type="checkbox" id="setDemo">
+                <label class="form-check-label" for="setDemo">启用 Demo 事件（离线演示，无需后端）</label>
+              </div>
+              <div class="form-text">Demo 开启时，即使 SockJS/WebSocket/轮询都不可用，也能看到完整链路。</div>
+            </div>
+            <div class="col-md-6">
+              <label class="form-label">SockJS 网关</label>
+              <input id="setSockUrl" class="form-control" placeholder="http://localhost:8088/cicd-ws" />
+              <div class="form-text">如果你的后端支持 STOMP/SockJS，优先使用。</div>
+            </div>
+            <div class="col-md-6">
+              <label class="form-label">STOMP Topic</label>
+              <input id="setTopic" class="form-control" placeholder="/topic/cicd-events" />
+            </div>
+            <div class="col-md-6">
+              <label class="form-label">WebSocket 地址</label>
+              <input id="setWsUrl" class="form-control" placeholder="ws://localhost:8088/ws" />
+            </div>
+            <div class="col-md-6">
+              <label class="form-label">轮询 REST API</label>
+              <input id="setPollUrl" class="form-control" placeholder="http://localhost:8088/api/events?since=" />
+              <div class="form-text">后端若提供 REST 拉取事件（毫秒时间戳增量），可作为兜底。</div>
+            </div>
+            <div class="col-md-6">
+              <label class="form-label">刷新间隔（秒）</label>
+              <input id="setInterval" type="number" class="form-control" min="1" value="5"/>
+            </div>
+            <div class="col-md-6">
+              <div class="form-check form-switch mt-4">
+                <input class="form-check-input" type="checkbox" id="setAutoRefresh">
+                <label class="form-check-label" for="setAutoRefresh">自动刷新统计（进度/分布）</label>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <div class="text-muted me-auto" id="settingsHint"></div>
+          <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">取消</button>
+          <button type="button" class="btn btn-primary" id="saveSettingsBtn">保存设置</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- JS libs (若外网不可用，页面脚本会自动兜底，不依赖这些库也能运行 Demo) -->
+  <script src="https://unpkg.com/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+  <script src="https://unpkg.com/sockjs-client@1.6.1/dist/sockjs.min.js"></script>
+  <script src="https://unpkg.com/@stomp/stompjs@7.0.0/bundles/stomp.umd.min.js"></script>
+
+  <script>
+  /*********************************************************
+   * CICD Monitor — 单文件可运行（含离线 Demo 与三路兜底）
+   * - 优先 SockJS/STOMP → 再试 WebSocket → 兜底 REST 轮询
+   * - 开启 Demo 时，无后端也能展示完整 CMD→EVT 链路
+   *********************************************************/
+
+  /* -------------------- 全局状态 -------------------- */
+  const state = {
+    settings: {
+      demo: false,                       // 默认开启 Demo（离线也有数据）
+      autoRefresh: true,
+      refreshIntervalSec: 5,
+
+      sockUrl: '',
+      stompTopic: '',
+
+      wsUrl: 'ws://127.0.0.1:8901/ws',
+      pollUrl: 'http://127.0.0.1:8901/api/events?since='
+    },
+    connectedVia: null,                 // sockjs | ws | polling | null
+    events: [],                         // 平铺事件列表
+    traces: new Map(),                  // traceId => [events]
+    counters: { success:0, failure:0, warning:0 },
+    selectedEventId: null,
+    lastPollTs: 0,
+  };
+
+  // 运行时句柄
+  let stompClient = null;
+  let wsClient = null;
+  let pollingTimer = null;
+  let demoTimer = null;
+
+  // 简易唯一 id
+  const nid = (() => { let i = 1; return () => 'e' + (i++) + '_' + Date.now().toString(36); })();
+
+  /* -------------------- 工具函数 -------------------- */
+  function $(sel){ return document.querySelector(sel); }
+  function text(el, s){ if (el) el.textContent = String(s); }
+  function fmtTs(ts){ const d = new Date(ts); return d.toLocaleTimeString(); }
+  function shallow(obj) { return JSON.parse(JSON.stringify(obj)); }
+
+  // 渲染计数器
+  function updateCounters() {
+    text($('#succCount'), state.counters.success);
+    text($('#failCount'), state.counters.failure);
+    text($('#warnCount'), state.counters.warning);
+  }
+
+  // 下载文本文件
+  function download(name, textContent){
+    const blob = new Blob([textContent], {type:'application/json;charset=utf-8'});
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url; a.download = name; document.body.appendChild(a); a.click();
+    setTimeout(()=>{ URL.revokeObjectURL(url); a.remove(); }, 0);
+  }
+
+  // JSON Modal（bootstrap 缺失时用 alert 兜底）
+  function showJson(obj){
+    const s = JSON.stringify(obj ?? {}, null, 2);
+    const viewer = $('#jsonViewer'); if (viewer) viewer.textContent = s;
+    if (window.bootstrap?.Modal) {
+      new bootstrap.Modal($('#jsonModal')).show();
+    } else {
+      alert(s);
+    }
+  }
+
+  // 事件标准化
+  function normalizeEvent(e) {
+    const now = Date.now();
+    return {
+      id: e.id || nid(),
+      ts: Number(e.ts ?? now),
+      type: e.type || 'LOG',                 // CMD | EVT | API | LOG
+      name: e.name || '',
+      status: e.status || 'running',         // running | success | failure | warning
+      traceId: e.traceId || ('trace-' + now),
+      origin: e.origin || null,              // {cls, module, fn}
+      handler: e.handler || null,            // {cls, module, fn}
+      data: e.data || null
+    };
+  }
+
+  /* -------------------- 数据摄入 & 渲染 -------------------- */
+  function ingestEvents(list){
+    if (!Array.isArray(list)) list = [list];
+
+    const added = [];
+    for (const raw of list){
+      const e = normalizeEvent(raw);
+
+      // 更新计数
+      if (e.status === 'success') state.counters.success++;
+      else if (e.status === 'failure') state.counters.failure++;
+      else if (e.status === 'warning') state.counters.warning++;
+
+      state.events.push(e);
+      if (!state.traces.has(e.traceId)) state.traces.set(e.traceId, []);
+      state.traces.get(e.traceId).push(e);
+
+      added.push(e);
+      state.lastPollTs = Math.max(state.lastPollTs, e.ts);
+    }
+
+    // 时间降序
+    state.events.sort((a,b)=> b.ts - a.ts);
+    for (const arr of state.traces.values()) arr.sort((a,b)=> a.ts - b.ts);
+
+    updateCounters();
+    renderEventList();
+
+    // 如未选择任何事件，默认选第一条
+    if (!state.selectedEventId && state.events.length>0) {
+      selectEvent(state.events[0].id);
+    } else if (added.some(x => x.id === state.selectedEventId)) {
+      // 刷新右侧面板（如果选中的事件刚被更新）
+      renderRightPanels(getEvent(state.selectedEventId));
+    }
+    if (state.settings.autoRefresh) renderStats();
+  }
+
+  function getEvent(id){ return state.events.find(x => x.id === id) || null; }
+
+  function selectEvent(id){
+    state.selectedEventId = id;
+    document.querySelectorAll('.event-item').forEach(el => el.classList.remove('active'));
+    const dom = document.querySelector(`.event-item[data-id="${id}"]`);
+    if (dom) dom.classList.add('active');
+    renderRightPanels(getEvent(id));
+  }
+
+  function renderEventList(){
+    const host = $('#eventList');
+    if (!host) return;
+
+    if (state.events.length === 0) {
+      host.innerHTML = `<div class="empty">
+        <i class="fa-solid fa-flask"></i>
+        <div>等待测试事件…</div>
+      </div>`;
+      return;
+    }
+
+    host.innerHTML = state.events.map(e=> {
+      const badge = e.status==='success' ? 'pill-ok' : (e.status==='failure'?'pill-fail':(e.status==='warning'?'pill-warn':'pill-run'));
+      const icon = e.type==='CMD' ? 'fa-bolt' : (e.type==='EVT' ? 'fa-check' : (e.type==='API'?'fa-cloud-arrow-up':'fa-terminal'));
+      return `<div class="event-item" data-id="${e.id}">
+        <div class="d-flex align-items-center justify-content-between">
+          <div class="event-title"><i class="fa-solid ${icon} me-2"></i>${e.name}</div>
+          <span class="pill ${badge}">${e.type}</span>
+        </div>
+        <div class="d-flex align-items-center justify-content-between mt-1">
+          <div class="event-sub">trace=${e.traceId} · ${fmtTs(e.ts)}</div>
+          <div class="event-sub">${e.status}</div>
+        </div>
+      </div>`;
+    }).join('');
+
+    // 绑定点击
+    host.querySelectorAll('.event-item').forEach(el => {
+      el.addEventListener('click', () => selectEvent(el.getAttribute('data-id')));
+    });
+  }
+
+  function renderRightPanels(e){
+    renderDetails(e);
+    renderTrace(e?.traceId);
+  }
+
+  function renderDetails(e){
+    const host = $('#detailsPane');
+    if (!host) return;
+    if (!e){
+      host.innerHTML = `<div class="empty">
+        <i class="fa-regular fa-hand-pointer"></i>
+        <div>请选择一条事件查看详情</div>
+      </div>`;
+      return;
+    }
+    const rows = [
+      ['事件名称', e.name],
+      ['类型', e.type],
+      ['状态', e.status],
+      ['时间', fmtTs(e.ts)],
+      ['TraceId', e.traceId],
+      ['来源', e.origin ? `${e.origin.cls || ''} ${e.origin.fn ? ' · ' + e.origin.fn : ''}` : '-'],
+      ['处理者', e.handler ? `${e.handler.cls || ''} ${e.handler.fn ? ' · ' + e.handler.fn : ''}` : '-']
+    ];
+    host.innerHTML = `
+      <div class="card">
+        <div class="card-header d-flex justify-content-between">
+          <strong>事件详情</strong>
+          <div class="d-flex gap-2">
+            <button class="btn btn-sm btn-outline-secondary" id="viewRawBtn"><i class="fa-solid fa-code me-1"></i>原始 JSON</button>
+          </div>
+        </div>
+        <div class="card-body">
+          <div class="row g-2">
+            ${rows.map(([k,v]) => `
+              <div class="col-md-6">
+                <div class="border rounded px-2 py-1">
+                  <div class="soft">${k}</div>
+                  <div>${v ?? '-'}</div>
+                </div>
+              </div>
+            `).join('')}
+          </div>
+          <div class="mt-3">
+            <div class="soft mb-1">数据 (data)</div>
+            <pre class="json-viewer" style="max-height:260px">${JSON.stringify(e.data ?? {}, null, 2)}</pre>
+          </div>
+        </div>
+      </div>
+    `;
+    $('#viewRawBtn')?.addEventListener('click', ()=> showJson(e));
+  }
+
+  function renderTrace(traceId){
+    const host = $('#tracePane');
+    if (!host) return;
+
+    if (!traceId || !state.traces.has(traceId)) {
+      host.innerHTML = `<div class="empty">
+        <i class="fa-solid fa-route"></i>
+        <div>未找到调用链。</div>
+      </div>`;
+      return;
+    }
+    const chain = state.traces.get(traceId);
+    const firstTs = chain[0]?.ts ?? 0;
+    const lastTs = chain[chain.length-1]?.ts ?? firstTs;
+    const dura = Math.max(0, lastTs - firstTs);
+
+    const itemsHtml = chain.map(e => {
+      const dot = e.type==='CMD' ? 'dot-cmd' : (e.type==='EVT'?'dot-evt':'dot-api');
+      const metaA = e.origin ? `${e.origin.cls || ''}${e.origin.fn ? ' · '+e.origin.fn : ''}` :
+                    e.handler ? `${e.handler.cls || ''}${e.handler.fn ? ' · '+e.handler.fn : ''}` : '-';
+      const metaB = e.origin?.module || e.handler?.module || '';
+      return `
+      <div class="tl-item">
+        <div class="tl-dot ${dot}"><i class="fa-solid ${e.type==='CMD'?'fa-bolt':(e.type==='EVT'?'fa-check':'fa-cloud-arrow-up')}"></i></div>
+        <div class="tl-card">
+          <p class="tl-title mb-1">${e.name} <span class="soft">(${e.type} · ${e.status})</span></p>
+          <p class="tl-meta mb-1"><i class="fa-regular fa-clock me-1"></i>${fmtTs(e.ts)}</p>
+          <p class="tl-meta mb-2"><i class="fa-solid fa-cube me-1"></i>${metaA} <span class="soft"> | ${metaB}</span></p>
+          <div class="tl-btns d-flex gap-2">
+            <button class="btn btn-sm btn-outline-primary" data-json="${e.id}"><i class="fa-solid fa-code me-1"></i>查看 JSON</button>
+          </div>
+        </div>
+      </div>`;
+    }).join('');
+
+    host.innerHTML = `
+      <div class="d-flex align-items-center justify-content-between mb-2">
+        <div>
+          <strong>链路 ID：</strong><code>${traceId}</code>
+          <span class="ms-3 soft">时长：${dura} ms · 步数：${chain.length}</span>
+        </div>
+        <div class="soft">呈现：CMD（蓝）→ EVT（绿）→ API（橙）</div>
+      </div>
+      <div class="timeline">${itemsHtml}</div>
+    `;
+
+    host.querySelectorAll('button[data-json]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const id = btn.getAttribute('data-json');
+        const ev = getEvent(id);
+        showJson(ev);
+      });
+    });
+  }
+
+  function renderStats(){
+    const total = state.events.length;
+    const byType = state.events.reduce((acc, e)=> (acc[e.type]=(acc[e.type]||0)+1, acc), {});
+    $('#statsOverall').innerHTML = `
+      <div>总事件：<strong>${total}</strong></div>
+      <div class="mt-2">成功：<span class="text-success">${state.counters.success}</span>，
+        失败：<span class="text-danger">${state.counters.failure}</span>，
+        警告：<span class="text-warning">${state.counters.warning}</span></div>
+      <div class="mt-2 soft">连接通道：${state.connectedVia ?? '未连接（Demo/离线）'}</div>
+    `;
+    $('#statsByType').innerHTML = Object.keys(byType).length
+      ? Object.entries(byType).map(([k,v]) => `<div>${k}: <strong>${v}</strong></div>`).join('')
+      : `<span class="soft">暂无</span>`;
+  }
+
+  /* -------------------- 三种通道：SockJS / WS / Polling -------------------- */
+  function hasLib(name){ return typeof window[name] !== 'undefined'; }
+
+  async function trySockJs(){
+    return new Promise((resolve, reject) => {
+      if (!hasLib('SockJS') || !hasLib('StompJs')) {
+        console.warn('[monitor] SockJS/STOMP 未加载，跳过');
+        return reject(new Error('SockJS libs missing'));
+      }
+      try {
+        const sock = new SockJS(state.settings.sockUrl);
+        stompClient = new StompJs.Client({
+          webSocketFactory: () => sock,
+          reconnectDelay: 0,
+          onConnect: () => {
+            stompClient.subscribe(state.settings.stompTopic, (msg) => {
+              try { ingestEvents(JSON.parse(msg.body)); } catch(e){ console.warn(e); }
+            });
+            state.connectedVia = 'sockjs';
+            console.log('[monitor] SockJS 连接成功');
+            resolve();
+          },
+          onStompError: (err) => { console.warn('[stomp-error]', err); reject(err); },
+          onWebSocketError: (err) => { console.warn('[ws-error]', err); reject(err); }
+        });
+        stompClient.activate();
+        // 明确超时
+        setTimeout(()=> reject(new Error('SockJS timeout')), 2500);
+      } catch (e){ reject(e); }
+    });
+  }
+
+  async function tryWs(){
+    return new Promise((resolve, reject) => {
+      try {
+        wsClient = new WebSocket(state.settings.wsUrl);
+        let ok = false;
+        wsClient.onopen = () => { ok = true; state.connectedVia = 'ws'; console.log('[monitor] WS 连接成功'); resolve(); };
+        wsClient.onerror = (e) => { if(!ok){ reject(e); } };
+        wsClient.onmessage = (ev) => {
+          try { ingestEvents(JSON.parse(ev.data)); } catch(e){ console.warn(e); }
+        };
+        setTimeout(()=> { if(!ok){ try{wsClient.close();}catch{}; reject(new Error('WS timeout')); } }, 2500);
+      } catch (e){ reject(e); }
+    });
+  }
+
+  function tryPolling(){
+    if (!state.settings.pollUrl) return;
+    state.connectedVia = 'polling';
+    if (pollingTimer) clearInterval(pollingTimer);
+    pollingTimer = setInterval(async () => {
+      try {
+        const res = await fetch(state.settings.pollUrl + state.lastPollTs);
+        if (!res.ok) return;
+        const data = await res.json();
+        if (Array.isArray(data) && data.length) ingestEvents(data);
+      } catch(e){ /* 静默 */ }
+    }, Math.max(1000, (state.settings.refreshIntervalSec||5)*1000));
+    console.log('[monitor] 使用 REST 轮询：', state.settings.pollUrl);
+  }
+
+  /* -------------------- Demo 流（离线演示） -------------------- */
+  function emitOneDemoTrace(){
+    const tid = 'demo-' + Math.random().toString(16).slice(2, 8);
+    const now = Date.now();
+    const seq = [
+      { id:nid(), ts:now+0,   type:'CMD', name:'CMD:MANUAL_SCAN', status:'running', traceId:tid,
+        origin:{ cls:'P6ScanButtonController', module:'U2_components/P_6/P_6_C_4_control.ts', fn:'onScanButtonClick' } },
+      { id:nid(), ts:now+100, type:'EVT', name:'EVT:DEVICE_DISCOVERED', status:'success', traceId:tid,
+        handler:{ cls:'BleFsm', module:'U14_FSM/bleMachine.ts', fn:'onDEVICE_DISCOVERED', stateBefore:'scanning.active', stateAfter:'scanning.checking' },
+        data:{ device:{ deviceId:'F8:7B:E0:00:17:50' } } },
+      { id:nid(), ts:now+120, type:'CMD', name:'CMD:CHECK_DEVICE', status:'running', traceId:tid,
+        origin:{ cls:'BleFsm', module:'U14_FSM/bleMachine.ts', fn:'requestDeviceCheckAction', state:'scanning.checking' },
+        data:{ device:{ deviceId:'F8:7B:E0:00:17:50' } } },
+      { id:nid(), ts:now+140, type:'API', name:'POST /v2/ROC/Check', status:'running', traceId:tid,
+        origin:{ cls:'RocBridge', module:'U10_service/S_1/S_1_M_3_roc_bridge.ts', fn:'handleCHECK_DEVICE' },
+        data:{ body:{ position:0, rocId:'F8:7B:E0:00:17:50' } } },
+      { id:nid(), ts:now+320, type:'API', name:'POST /v2/ROC/Check', status:'success', traceId:tid,
+        handler:{ cls:'RocBridge', module:'U10_service/S_1/S_1_M_3_roc_bridge.ts' },
+        data:{ data:{ status:0, message:'ROC connectable', position:0 } } },
+      { id:nid(), ts:now+330, type:'EVT', name:'EVT:DEVICE_CHECK_SUCCESS', status:'success', traceId:tid,
+        handler:{ cls:'RocBridge', module:'U10_service/S_1/S_1_M_3_roc_bridge.ts' } },
+      { id:nid(), ts:now+340, type:'CMD', name:'CMD:CONNECT_DEVICE', status:'running', traceId:tid,
+        origin:{ cls:'BleFsm', module:'U14_FSM/bleMachine.ts', fn:'connectActor', state:'connecting' } },
+      { id:nid(), ts:now+360, type:'API', name:'POST /v2/ROC/Connect', status:'running', traceId:tid,
+        origin:{ cls:'RocBridge', module:'U10_service/S_1/S_1_M_3_roc_bridge.ts' } },
+      { id:nid(), ts:now+520, type:'API', name:'POST /v2/ROC/Connect', status:'success', traceId:tid,
+        handler:{ cls:'RocBridge', module:'U10_service/S_1/S_1_M_3_roc_bridge.ts' },
+        data:{ data:{ status:0, message:'ROC Connected', position:0 } } },
+      { id:nid(), ts:now+530, type:'EVT', name:'EVT:DEVICE_CONNECTED', status:'success', traceId:tid,
+        handler:{ cls:'BleControl', module:'U10_service/S_1/S_1_M_1_control.ts' } }
+    ];
+    ingestEvents(seq);
+  }
+
+  function startDemoFeed(){
+    // 立即打一条，避免“没反应”的错觉
+    emitOneDemoTrace();
+    stopDemoFeed();
+    demoTimer = setInterval(emitOneDemoTrace, 3000);
+  }
+  function stopDemoFeed(){ if (demoTimer) clearInterval(demoTimer); demoTimer=null; }
+
+  /* -------------------- 监控启停 -------------------- */
+  async function startMonitoring(){
+    stopMonitoring(); // clean first
+    console.log('[monitor] 开始监控');
+
+    // 通道协商（不阻塞 Demo）
+    (async () => {
+      try { await trySockJs(); }
+      catch { try { await tryWs(); } catch { tryPolling(); } }
+    })();
+
+    if (state.settings.demo !== false) startDemoFeed();
+    $('#startBtn')?.classList.add('d-none');
+    $('#stopBtn')?.classList.remove('d-none');
+  }
+
+  function stopMonitoring(){
+    try { if (stompClient?.deactivate) stompClient.deactivate(); } catch {}
+    try { if (wsClient?.close) wsClient.close(); } catch {}
+    if (pollingTimer) clearInterval(pollingTimer); pollingTimer = null;
+    stopDemoFeed();
+    state.connectedVia = null;
+    $('#stopBtn')?.classList.add('d-none');
+    $('#startBtn')?.classList.remove('d-none');
+  }
+
+  /* -------------------- 设置持久化 -------------------- */
+  const LS_KEY = 'cicd-monitor-settings';
+  function loadSettings(){
+    try {
+      const raw = localStorage.getItem(LS_KEY);
+      if (raw) Object.assign(state.settings, JSON.parse(raw));
+    } catch {}
+  }
+  function saveSettings(){
+    try { localStorage.setItem(LS_KEY, JSON.stringify(state.settings)); } catch {}
+  }
+  function openSettings(){
+    $('#setDemo').checked = !!state.settings.demo;
+    $('#setSockUrl').value = state.settings.sockUrl || '';
+    $('#setTopic').value = state.settings.stompTopic || '';
+    $('#setWsUrl').value = state.settings.wsUrl || '';
+    $('#setPollUrl').value = state.settings.pollUrl || '';
+    $('#setInterval').value = state.settings.refreshIntervalSec || 5;
+    $('#setAutoRefresh').checked = !!state.settings.autoRefresh;
+
+    if (window.bootstrap?.Modal) new bootstrap.Modal($('#settingsModal')).show();
+    else alert('当前缺少 bootstrap.js，无法弹出设置窗口，请直接在代码中修改默认配置。');
+  }
+  function applySettingsFromUI(){
+    state.settings.demo = $('#setDemo').checked;
+    state.settings.sockUrl = $('#setSockUrl').value.trim();
+    state.settings.stompTopic = $('#setTopic').value.trim();
+    state.settings.wsUrl = $('#setWsUrl').value.trim();
+    state.settings.pollUrl = $('#setPollUrl').value.trim();
+    state.settings.refreshIntervalSec = Math.max(1, Number($('#setInterval').value || 5));
+    state.settings.autoRefresh = $('#setAutoRefresh').checked;
+    saveSettings();
+    $('#settingsHint').textContent = '已保存。重新开始监控生效。';
+  }
+
+  /* -------------------- 事件绑定 -------------------- */
+  function bindUI(){
+    $('#startBtn')?.addEventListener('click', startMonitoring);
+    $('#stopBtn')?.addEventListener('click', stopMonitoring);
+    $('#refreshBtn')?.addEventListener('click', () => renderStats());
+    $('#exportBtn')?.addEventListener('click', () => {
+      const payload = { exportedAt: Date.now(), settings: state.settings, events: state.events };
+      download('cicd-events.json', JSON.stringify(payload, null, 2));
+    });
+    $('#settingsBtn')?.addEventListener('click', openSettings);
+    $('#saveSettingsBtn')?.addEventListener('click', applySettingsFromUI);
+    $('#copyJsonBtn')?.addEventListener('click', () => {
+      const text = $('#jsonViewer')?.textContent || '';
+      navigator.clipboard?.writeText(text).then(()=> {
+        if (window.bootstrap?.Modal){ /* no-op */ } else alert('已复制');
+      });
+    });
+  }
+
+  /* -------------------- 启动 -------------------- */
+  (function boot(){
+    loadSettings();
+    bindUI();
+    renderEventList();
+    renderStats();
+	// startMonitoring(); // ← 自动开始，无需点按钮
+  })();
+  </script>
+</body>
+</html>

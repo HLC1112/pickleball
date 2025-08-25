@@ -1,0 +1,15 @@
+# config/04-utility-libs.toml uniapp/Web 通用工具库
+[versions]
+# --- 事件总线 ---
+mitt = "3.0.1"
+
+# --- 日期处理 ---
+dayjs = "1.11.13"
+
+# --- 函数工具库 ---
+lodash-es = "4.17.21"
+
+# --- 其他工具 ---
+async-validator = "4.2.5"
+memoize-one = "6.0.0"
+normalize-wheel-es = "1.2.0"

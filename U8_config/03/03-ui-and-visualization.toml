@@ -1,0 +1,10 @@
+# config/03-ui-and-visualization.toml UI与可视化库
+[versions]
+# --- 核心 UI 库 ---
+element-plus = "2.10.1"
+
+# --- UI 库的依赖 ---
+element_plus_icons_vue = "2.3.1" # @element-plus/icons-vue
+floating_ui_dom = "1.7.1"        # @floating-ui/dom
+popperjs_core = "2.11.7"         # @popperjs/core (via @sxzz/popperjs-es)
+ctrl_tinycolor = "3.6.1"         # @ctrl/tinycolor

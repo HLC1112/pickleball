@@ -1,0 +1,1 @@
+// No domain logic specified for this component.

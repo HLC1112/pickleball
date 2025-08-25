@@ -1,0 +1,36 @@
+<template>
+  <button
+    class="<%= component.componentId.toLowerCase() %>-button"
+    :disabled="isDisabled"
+    @click="handleClick"
+  >
+    <%= component.ui.defaultText %>
+  </button>
+</template>
+
+<script setup lang="ts">
+import { buttonProps, buttonEmits } from './<%= component.componentId %>_U9_DOMAIN';
+import { useButtonControl } from './<%= component.componentId %>_control';
+
+const props = defineProps(buttonProps);
+const emit = defineEmits(buttonEmits);
+
+const { isDisabled, handleClick } = useButtonControl(props, emit);
+</script>
+
+<style scoped>
+.<%= component.componentId.toLowerCase() %>-button {
+  /* Basic styles */
+  padding: 10px 20px;
+  border-radius: 8px;
+  border: none;
+  background-color: #3498db;
+  color: white;
+  cursor: pointer;
+  transition: opacity 0.3s;
+}
+.<%= component.componentId.toLowerCase() %>-button:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+</style>

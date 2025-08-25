@@ -1,0 +1,69 @@
+# File: D_1_11.action.yaml
+# Description: Defines the UserRegistrationService, implemented as a Pinia Store Action.
+
+serviceCode: D_1_11
+serviceName: UserRegistrationService
+description: Handles the business logic for new user registration within the 'registerFormStore'.
+targetStore: registerFormStore
+
+# 定义此 Action 依赖的输入数据 (来自 store.state.formData)
+inputs:
+  - { name: firstName, type: string, source: state.formData.firstName }
+  - { name: lastName, type: string, source: state.formData.lastName }
+  - { name: email, type: string, source: state.formData.email }
+  - { name: phone, type: string, source: state.formData.phone }
+  - { name: password, type: string, source: state.formData.password }
+  - { name: confirmPassword, type: string, source: state.formData.confirmPassword }
+
+# 定义 Action 的执行流程
+executionFlow:
+  # 步骤1：输入验证
+  - step: validateInputs
+    description: Perform validation on the form data.
+    rules:
+      - condition: "password !== confirmPassword"
+        action: state.update
+        target: formError
+        value: { visible: true, message: "*Passwords do not match" }
+        returns: false # 验证失败，中断流程并返回 false
+
+  # 步骤2：调用后端API
+  - step: callApi
+    description: If validation passes, call the registration API.
+    api:
+      functionName: registerUserApi
+      httpMethod: POST
+      urlPath: /register
+      requestBody:
+        - { name: FName, value: inputs.firstName }
+        - { name: LName, value: inputs.lastName }
+        - { name: Email, value: inputs.email }
+        - { name: Password, value: inputs.password }
+        - { name: Cellular, value: inputs.phone }
+      response:
+        success:
+          - { name: userId, type: string }
+        errorField: reason
+
+  # 步骤3：处理API成功响应
+  - step: handleApiSuccess
+    description: On successful API call, auto-login the user by updating the main userStore.
+    triggeredOn: api.success
+    store:
+      storeName: userStore
+      actionName: updateUserSession
+      writes:
+        - { fieldName: isLoggedIn, value: true }
+        - { fieldName: userId, source: api.response.userId }
+        # [语法修正] 将 source 的值用双引号包裹起来，使其成为一个合法的YAML字符串
+        - { fieldName: userName, source: "inputs.firstName + ' ' + inputs.lastName" }
+    returns: true
+
+  # 步骤4：处理API失败响应
+  - step: handleApiFailure
+    description: On failed API call, update the local form error state.
+    triggeredOn: api.failure
+    action: state.update
+    target: formError
+    value: { visible: true, message: api.error.reason }
+    returns: false

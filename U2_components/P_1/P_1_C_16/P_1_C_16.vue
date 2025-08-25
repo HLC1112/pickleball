@@ -1,0 +1,34 @@
+<template>
+  <button
+    class="uni-button-reset"
+    :style="buttonStyle"
+	:loading="isLoading" 
+    @tap="handleClick"
+  >
+    Continue with Facebook
+  </button>
+</template>
+
+<script setup lang="ts">
+import { useButtonState } from './P_1_C_16_button_STATE';
+import { useButtonControl } from './P_1_C_16_button_control';
+import { useButtonStyle } from './P_1_C_16_button_UI';
+
+const emit = defineEmits(['login-error']);
+
+const { isLoading } = useButtonState();
+const { handleClick } = useButtonControl(isLoading, emit);
+const { buttonStyle } = useButtonStyle();
+</script>
+
+<style scoped>
+.uni-button-reset {
+  padding: 0;
+  margin: 0;
+  border: none;
+  background-color: transparent;
+}
+.uni-button-reset::after {
+  border: none;
+}
+</style>

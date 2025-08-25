@@ -1,0 +1,70 @@
+# Component Definition for Code Generator
+# File: P_2_C_9.component.yaml
+# Describes the P_2_C_9 Register Button as a presentational UI component.
+
+componentId: P_2_C_9
+componentName: RegisterButton
+description: A presentational (dumb) button that triggers the registration process. It emits a 'click' event and its state is controlled by props.
+type: ui_button
+
+# ----------------------------------------------------------------
+# Public Contract: How this component interacts with its parent.
+# ----------------------------------------------------------------
+
+# Defines the properties this component accepts from its parent.
+props:
+  - name: disabled
+    type: boolean
+    defaultValue: false
+    description: Controls if the button is disabled, typically bound to form validity.
+  - name: loading
+    type: boolean
+    defaultValue: false
+    description: Controls the visual loading state of the button.
+
+# Defines the events this component emits to its parent.
+emits:
+  - eventName: click
+    payload:
+      type: MouseEvent
+      description: Fires when the button is clicked, allowing the parent to handle the action.
+
+# ----------------------------------------------------------------
+# Internal Implementation Details.
+# ----------------------------------------------------------------
+
+# Defines the component's internal reactive state.
+state:
+  - fieldName: isDisabled
+    type: ComputedRef<boolean>
+    computedFrom: props.disabled || props.loading
+    description: The final, combined disabled state of the button.
+
+# API interactions for this component. Intentionally empty.
+api: []
+
+# Store interactions for this component. Intentionally empty.
+store: []
+
+# The component's internal control logic.
+control:
+  - event: onClick
+    handlerName: handleClick
+    steps:
+      - description: If the button is disabled, do nothing.
+        action: guard
+        condition: state.isDisabled
+      - description: Emit the native click event to the parent component.
+        action: emit
+        eventName: click
+        payload: event # The original MouseEvent that triggered the handler.
+
+# Describes the visual part of the component.
+ui:
+  elementType: button
+  defaultText: "Register"
+  bindings:
+    - attribute: disabled
+      value: state.isDisabled
+    - attribute: click
+      value: control.handleClick

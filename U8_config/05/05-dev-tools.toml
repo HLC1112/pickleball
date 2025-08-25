@@ -1,0 +1,6 @@
+# config/05-dev-tools.toml 开发工具
+[versions]
+# --- 构建/脚本工具 ---
+ejs = "3.1.10"
+fs-extra = "11.3.0"
+js-yaml = "4.1.0"

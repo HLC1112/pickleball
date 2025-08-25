@@ -1,0 +1,137 @@
+meta:
+  service_name: userRegistrationService
+  version: "1.0.0"
+  package_path: "src/services/userRegistration"
+  language: typescript
+  style:
+    use_interfaces: true      # DTO 使用 interface
+    async_await: true       # API / Domain 使用 async/await
+    serialization: none       # TS 端不做序列化
+
+# ----------------------------------------------------------------------------
+# 服务入口点：定义用户注册流程的起点。
+# ----------------------------------------------------------------------------
+service_entry_point:
+  caller_component: P_2_C_9
+  entry_event: onClick # 假设为按钮点击事件
+  description: "用户在注册页点击'注册'按钮，启动新用户注册流程。"
+
+layers:
+  # --------------------------------------------------------------------------
+  # API 层：定义与后端 /User/Register 端点的交互。
+  # --------------------------------------------------------------------------
+  API:
+    - class_name: UserRegistrationApiService
+      description: "封装用户注册相关的后端 API"
+      methods:
+        - name: registerUser
+          description: "发送用户注册请求"
+          http:
+            method: POST
+            url: "/User/Register" # 假设的后端注册路由
+          request_dto: DTO_P2C9_Register_I_1
+          response_dto: DTO_P2C9_Register_O_1
+
+  # --------------------------------------------------------------------------
+  # Store 层：定义 userStore 的状态和用于处理注册的 action。
+  # --------------------------------------------------------------------------
+  Store:
+    - module: userStore
+      description: "管理全局用户会话和认证信息"
+      state:
+        # 根据 Store 依赖表，注册成功后会写入这些字段
+        authToken:
+          type: string | null
+          default: null
+        userId:
+          type: string | null
+          default: null
+        userName:
+          type: string | null
+          default: null
+      getters: []
+      actions:
+        - name: handleUserRegistration
+          description: "处理用户注册，调用 API 并将返回的用户信息更新到 state"
+          params_dto: DTO_P2C9_Register_I_1
+          calls_api: UserRegistrationApiService.registerUser
+          on_success:
+            description: "注册成功后，将认证信息写入 state"
+            commit:
+              - field: authToken
+                source: response.authToken # 假设成功后会返回 token
+              - field: userId
+                source: response.userId
+              - field: userName
+                source: response.userName # 假设成功后会返回 userName
+
+  # --------------------------------------------------------------------------
+  # Domain 层：定义核心的注册业务流程。
+  # --------------------------------------------------------------------------
+  Domain:
+    - class_name: UserRegistrationDomainService
+      description: "处理新用户注册的核心业务流程"
+      methods:
+        - name: executeRegistration
+          description: "执行用户注册业务流程"
+          input_dto: DTO_P2C9_Register_I_1
+          output_dto: DTO_P2C9_Register_O_1
+          calls_store_action: userStore.handleUserRegistration
+
+# ----------------------------------------------------------------------------
+# DTOs (Data Transfer Objects)：为注册流程定义严格的数据契约。
+# ----------------------------------------------------------------------------
+dtos:
+  # 注册请求 DTO，字段来源于“联调表”的“发送字段”
+  - DTO_P2C9_Register_I_1:
+      type: Request
+      description: "用户注册请求的数据传输对象"
+      fields:
+        - name: firstName
+          type: string
+        - name: lastName
+          type: string
+        - name: email
+          type: string
+        - name: phoneNumber
+          type: string
+        - name: password
+          type: string
+        - name: confirmPassword # 确认密码通常在前端校验，但可能需要传给后端
+          type: string
+        - name: rememberAccountAndPassword
+          type: boolean
+
+  # 注册响应 DTO，字段来源于“联调表”的“返回字段”和“Store依赖表”的写入需求
+  - DTO_P2C9_Register_O_1:
+      type: Response
+      description: "用户注册响应的数据传输对象"
+      fields:
+        # 成功分支 (E_1_12)
+        - name: userId
+          type: string
+          optional: true
+          branch: "response.status === 200"
+        - name: authToken # 补充字段，因为 Store 表需要写入
+          type: string
+          optional: true
+          branch: "response.status === 200"
+        - name: userName # 补充字段，因为 Store 表需要写入
+          type: string
+          optional: true
+          branch: "response.status === 200"
+        # 失败分支 (E_1_13)
+        - name: reason
+          type: string
+          optional: true
+          branch: "response.status !== 200"
+
+# ----------------------------------------------------------------------------
+# Policies：定义 API 调用的非功能性策略。
+# ----------------------------------------------------------------------------
+policies:
+  retry:
+    default: 1
+    post_requests: 0 # POST 请求通常不应重试，以防重复创建用户
+  timeout:
+    default: 8000 # 默认超时时间 8 秒

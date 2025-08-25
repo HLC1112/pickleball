@@ -1,0 +1,25 @@
+/**
+ * @file <%= component.componentId %>_control.ts
+ * @description Auto-generated. Handles UI events for the <%= component.componentName %> component.
+ */
+import { computed } from 'vue';
+import type { PropType } from 'vue';
+
+// Define a type for the props for internal use
+type ButtonProps = {
+  disabled?: boolean;
+  loading?: boolean;
+};
+
+export function useButtonControl(props: ButtonProps, emit: (event: 'click', payload: MouseEvent) => void) {
+  const isDisabled = computed(() => props.disabled || props.loading);
+
+  const handleClick = (event: MouseEvent) => {
+    if (isDisabled.value) {
+      return;
+    }
+    emit('click', event);
+  };
+
+  return { isDisabled, handleClick };
+}

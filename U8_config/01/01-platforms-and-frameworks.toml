@@ -1,0 +1,12 @@
+# config/01-platforms-and-frameworks.toml 语言与平台SDK版本
+[versions]
+# --- 运行环境 (建议与项目开发环境保持一致) ---
+node = "20.11.0"
+
+# --- 核心框架 (根据 lock 文件记录) ---
+vue = "3.5.16"
+uniapp_compiler = "3" # 来自 manifest.json 的 compilerVersion
+
+# --- 目标平台映射  ---
+target_android_api = 35
+target_ios_version = "15.0" # 建议值，可根据实际情况修改

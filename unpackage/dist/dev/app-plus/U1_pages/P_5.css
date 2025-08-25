@@ -1,0 +1,221 @@
+
+.tip[data-v-06cfa75e] {
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  background: #1976d2;
+  color: #fff;
+  font-weight: 700;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 13px;
+  margin-right: 8px;
+  position: relative;
+  cursor: help;
+  -webkit-user-select: none;
+          user-select: none;
+}
+.tooltip[data-v-06cfa75e] {
+  position: absolute;
+  left: 26px;
+  top: 0;
+  background: #ffffff;
+  border: 1px solid #e0e0e0;
+  box-shadow: 0 4px 12px rgba(0,0,0,0.12);
+  padding: 10px 12px;
+  border-radius: 8px;
+  width: 220px;
+  color: #333;
+  z-index: 10;
+}
+.tooltip.hover[data-v-06cfa75e] { display: none;
+}
+@media (any-hover: hover) {
+.tip:hover .tooltip.hover[data-v-06cfa75e] { display: block;
+}
+}
+@media (any-hover: none) {
+.tooltip.hover[data-v-06cfa75e] { display: none !important;
+}
+}
+
+
+.select[data-v-80991ec0] {
+  position: relative;
+  width: 160px;
+  height: 46px;
+  background: #ffffff;
+  border: 1px solid #e0e0e0;
+  border-radius: 10px;
+  display: inline-flex;
+  align-items: center;
+  padding: 0 34px 0 14px;
+  box-sizing: border-box;
+}
+
+/* ---------- App-Plus / 小程序 ---------- */
+.select--picker .picker-box[data-v-80991ec0] {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+.select--picker .picker-inner[data-v-80991ec0] {
+  display: flex;
+  align-items: center;
+  width: 100%;
+  height: 100%;
+  font-size: 16px;
+  color: #333;
+}
+
+/* ---------- H5：透明原生 select 覆盖整个盒子 ---------- */
+.select--h5 .display-text[data-v-80991ec0] {
+  width: 100%;
+  line-height: 46px;
+  font-size: 16px;
+  color: #333;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+/* 透明的原生 select 全覆盖 —— 点击任意处都会触发 */
+.select--h5 .native-select[data-v-80991ec0] {
+  position: absolute;
+  inset: 0;              /* 等同于 top:0; right:0; bottom:0; left:0 */
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+  cursor: pointer;
+  -webkit-appearance: none;
+  appearance: none;
+  border: none;
+  outline: none;
+  background: transparent;
+}
+
+/* 公共：右侧箭头，不拦截点击 */
+.chev[data-v-80991ec0] {
+  position: absolute;
+  right: 10px;
+  pointer-events: none;
+  font-size: 12px;
+  color: #666;
+}
+
+
+.toggle[data-v-5da17c30] {
+  display: inline-flex;
+  border: 1px solid #e0e0e0;
+  border-radius: 23px;
+  overflow: hidden;
+  width: 153px;
+  height: 46px;
+  background: #fff;
+}
+.btn[data-v-5da17c30] {
+  flex: 1 1 0;
+  border: none;
+  outline: none;
+  background: #f2f2f2;
+  font-size: 16px;
+  font-weight: 600;
+}
+.btn.on[data-v-5da17c30] {
+  background: #e74c3c;
+  color: #fff;
+}
+.btn.off[data-v-5da17c30] {
+  background: #f2f2f2;
+  color: #666;
+}
+
+
+.page[data-v-82a571e1] {
+  width: 100vw;
+  height: 100vh;
+  background: #efefef;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.wrap[data-v-82a571e1] {
+  width: 393px;
+  height: 852px;
+  background: #f9f9f9;
+  position: relative;
+  overflow-y: auto;
+  padding: 80px 20px 120px;
+  box-sizing: border-box;
+  font-family: 'PingFangSC-regular', system-ui, -apple-system, Segoe UI, Roboto, Arial, sans-serif;
+}
+.title[data-v-82a571e1] {
+  position: absolute;
+  top: 24px;
+  left: 20px;
+  font-size: 22px;
+  font-weight: 700;
+}
+.loading[data-v-82a571e1] {
+  padding-top: 140px;
+  text-align: center;
+  color: #888;
+  font-size: 16px;
+}
+.form[data-v-82a571e1] {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+.row[data-v-82a571e1] {
+  display: grid;
+  grid-template-columns: 26px 1fr 160px;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 10px;
+  border: 1px solid #ececec;
+  border-radius: 10px;
+  background: #fff;
+}
+.left[data-v-82a571e1] {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.mid .label[data-v-82a571e1] {
+  font-size: 16px;
+  color: #333;
+}
+.right[data-v-82a571e1] { display: flex; justify-content: flex-end;
+}
+.unknown[data-v-82a571e1] {
+  font-size: 12px;
+  color: #999;
+  line-height: 46px;
+}
+.submit[data-v-82a571e1] {
+  margin-top: 10px;
+  height: 44px;
+  border-radius: 8px;
+  border: 1px solid #dcdcdc;
+  background: #fff;
+  font-size: 16px;
+  font-weight: 700;
+}
+.submit[data-v-82a571e1]:disabled { opacity: 0.6;
+}
+
+/* 纯文字 Sign out（无下划线、无边框、无背景） */
+.signout[data-v-82a571e1] {
+  margin: 18px auto 6px;
+  color: rgba(189,49,36,1);
+  font-size: 18px;
+  line-height: 24px;
+  text-align: center;
+  border: none;
+  background: transparent;
+  outline: none;
+  box-shadow: none;
+  -webkit-user-select: none;
+          user-select: none;
+}

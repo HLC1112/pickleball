@@ -1,0 +1,35 @@
+{
+  "name": "pickleballtest0620",
+  "version": "0.0.0",
+  "private": true,
+  "type": "commonjs",
+  "license": "UNLICENSED",
+  "scripts": {
+    "dev": "uni",
+    "test": "npm run e2e:run",
+    "e2e:open": "cypress open",
+    "e2e:run": "cypress run --reporter junit --reporter-options \"mochaFile=build/test-results/e2e/e2e-report-[hash].xml,toConsole=true\"",
+    "monitor:server": "node dep-infra/cicd-monitor-server.cjs",
+    "monitor:dev": "node scripts/cicd-agent.cjs --label dev -- npm run dev",
+    "monitor:test": "node scripts/cicd-agent.cjs --label test -- npm test",
+    "dev:mon:win": "start /B node dep-infra/cicd-monitor-server.cjs && node scripts/cicd-agent.cjs --label dev -- npm run dev",
+    "test:mon:win": "start /B node dep-infra/cicd-monitor-server.cjs && node scripts/cicd-agent.cjs --label test -- npm test"
+  },
+  "dependencies": {
+    "@xstate/vue": "^5.0.0",
+    "cors": "^2.8.5",
+    "element-plus": "^2.10.1",
+    "express": "^5.1.0",
+    "mitt": "^3.0.1",
+    "ws": "^8.18.3",
+    "xstate": "^5.20.1"
+  },
+  "devDependencies": {
+    "cross-spawn": "^7.0.6",
+    "cypress": "^15.0.0",
+    "ejs": "^3.1.10",
+    "fs-extra": "^11.3.0",
+    "js-yaml": "^4.1.0",
+    "toml": "^3.0.0"
+  }
+}

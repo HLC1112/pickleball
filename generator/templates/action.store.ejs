@@ -1,0 +1,78 @@
+/**
+ * @file <%= service.targetStore %>.ts
+ * @description Auto-generated. This Pinia store contains the business logic for <%= service.serviceName %>.
+ */
+import { defineStore } from 'pinia';
+import { useUserStore } from './Y_1'; // Assuming Y_1 is the userStore
+<% const api = service.executionFlow.find(s => s.step === 'callApi').api; %>
+import { <%= api.functionName %>, type <%= `${service.serviceName}RequestDTO` %> } from '../U2_components/P_2/P_2_C_9/<%= api.functionName %>.ts'; // Path to the generated API file
+
+// Define the state interface for this store
+interface <%= service.targetStore.charAt(0).toUpperCase() + service.targetStore.slice(1) %>State {
+  formData: {
+<% service.inputs.forEach(input => { -%>
+    <%= input.name %>: <%- input.type %>;
+<% }); -%>
+  };
+  formError: {
+    visible: boolean;
+    message: string;
+  };
+}
+
+export const use<%= service.targetStore.charAt(0).toUpperCase() + service.targetStore.slice(1) %> = defineStore('<%= service.targetStore %>', {
+  state: (): <%= service.targetStore.charAt(0).toUpperCase() + service.targetStore.slice(1) %>State => ({
+    formData: {
+<% service.inputs.forEach(input => { -%>
+      <%= input.name %>: '', // Default to empty string
+<% }); -%>
+    },
+    formError: {
+      visible: false,
+      message: '',
+    },
+  }),
+
+  actions: {
+    async register(): Promise<boolean> {
+      // Step 1: Validation
+      <% const validationStep = service.executionFlow.find(s => s.step === 'validateInputs'); %>
+      <% validationStep.rules.forEach(rule => { %>
+      if (<%- rule.condition.replace(/(\w+)/g, 'this.formData.$1') %>) {
+        this.formError = { visible: <%= rule.value.visible %>, message: '<%= rule.value.message %>' };
+        return <%= rule.returns %>;
+      }
+      <% }); %>
+      this.formError.visible = false;
+
+      // Step 2: API Call
+      try {
+        const payload: <%= `${service.serviceName}RequestDTO` %> = {
+<% api.requestBody.forEach(field => { -%>
+          <%= field.name %>: this.formData.<%= field.value.replace('inputs.', '') %>,
+<% }); -%>
+        };
+        const response = await <%= api.functionName %>(payload);
+
+        // Step 3: Handle API Success
+        <% const successStep = service.executionFlow.find(s => s.step === 'handleApiSuccess'); %>
+        const userStore = useUserStore();
+        userStore.$patch({
+<% successStep.store.writes.forEach(write => { -%>
+          <%= write.fieldName %>: <% if(typeof write.value === 'boolean') { %><%- write.value %><% } else { 
+            if(write.source.startsWith('api.response')) { %>response.<%- write.source.split('.').pop() %><% } else { %>this.formData.<%- write.source.split('.').pop() %><% }
+          } %>,
+<% }); -%>
+        });
+        
+        return <%= successStep.returns %>;
+      
+      } catch (error: any) {
+        // Step 4: Handle API Failure
+        <% const failureStep = service.executionFlow.find(s => s.step === 'handleApiFailure'); %>
+        this.formError = { visible: <%= failureStep.value.visible %>, message: error.message || '<%= failureStep.value.message.replace("api.error.reason", "Unknown Error") %>' };
+        return <%= failureStep.returns %>;
+      }
+    },
+  },
+});

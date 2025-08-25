@@ -1,0 +1,58 @@
+
+.page-container[data-v-e30c3e17] {
+  width: 100vw;
+  height: 100vh;
+  background-color: white;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+}
+.content-wrapper[data-v-e30c3e17] {
+  position: relative;
+  width: 394px;
+  height: 852px;
+  overflow: hidden;
+}
+.title[data-v-e30c3e17] {
+  position: absolute;
+  left: 144px;
+  top: 64px;
+  width: 105px;
+  height: 22px;
+  line-height: 22px;
+  color: rgba(181, 181, 181, 1);
+  font-size: 20px;
+  text-align: center;
+  font-family: 'PingFangSC-bold';
+}
+.warning-icon[data-v-e30c3e17] {
+  position: absolute;
+  left: 146.5px;
+  top: 133px;
+  width: 100px;
+  height: 100px;
+}
+.delete-title[data-v-e30c3e17] {
+  position: absolute;
+  left: 125px;
+  top: 254px;
+  width: 144px;
+  height: 28px;
+  line-height: 28px;
+  color: rgba(0, 0, 0, 1);
+  font-size: 20px;
+  text-align: left;
+  font-family: 'PingFangSC-bold';
+}
+.confirm-text[data-v-e30c3e17] {
+  position: absolute;
+  left: 31px;
+  top: 308px;
+  width: 331px;
+  height: 66px;
+  line-height: 22px;
+  color: rgba(181, 181, 181, 1);
+  font-size: 15px;
+  text-align: center;
+  font-family: 'PingFangSC-regular';
+}
