@@ -4,7 +4,9 @@
 # 描述: 此脚本负责解析 E2E JUnit XML 测试报告，并上报到本地 OpenSearch。
 
 # --- Configuration ---
-OPENSEARCH_URL="http://host.docker.internal:9200"
+# 【修复】定义两个候选的 OpenSearch URL
+OPENSEARCH_URL_HOST="http://host.docker.internal:9200"
+OPENSEARCH_URL_LOCALHOST="http://localhost:9200"
 INDEX_NAME="frontend-test-results"
 TEST_REPORTS_PATH="build/test-results/e2e"
 
@@ -16,12 +18,17 @@ print_header() {
 }
 
 check_opensearch() {
-    if ! curl -s --head --connect-timeout 5 "$OPENSEARCH_URL" | head -n 1 | grep "200 OK" > /dev/null; then
-        echo "❌ 无法连接到OpenSearch实例于 $OPENSEARCH_URL"
-        echo "   请确保您的docker-compose环境正在运行，并且Docker内存充足。"
+    # 【修复】依次尝试两个 URL，直到找到可用的一个
+    if curl -s --head --connect-timeout 5 "$OPENSEARCH_URL_HOST" | head -n 1 | grep "200 OK" > /dev/null; then
+        OPENSEARCH_URL=$OPENSEARCH_URL_HOST
+        echo "✅ 成功连接到本地OpenSearch实例于 $OPENSEARCH_URL"
+    elif curl -s --head --connect-timeout 5 "$OPENSEARCH_URL_LOCALHOST" | head -n 1 | grep "200 OK" > /dev/null; then
+        OPENSEARCH_URL=$OPENSEARCH_URL_LOCALHOST
+        echo "✅ 成功连接到本地OpenSearch实例于 $OPENSEARCH_URL"
+    else
+        echo "❌ 无法连接到OpenSearch实例。请确保您的docker-compose环境正在运行。"
         exit 1
     fi
-    echo "✅ 成功连接到本地OpenSearch实例。"
 }
 
 # --- Main Logic ---
@@ -63,8 +70,6 @@ echo "" # for newline
 
 # 逐个处理XML文件
 for file in $XML_FILES; do
-    # 使用awk解析XML并生成OpenSearch的Bulk API格式
-    # 注意：这里的awk脚本需要根据E2E测试工具的报告格式进行调整
     JSON_PAYLOAD=$(awk '
     BEGIN { RS="<testcase"; FS="\"" }
     /name=/ && /classname=/ {
@@ -74,7 +79,6 @@ for file in $XML_FILES; do
         status = "PASSED";
         error_message = "";
         
-        # 提取失败信息（如果有）
         if ($0 ~ /<failure/) {
             status = "FAILED";
             match($0, /message="([^"]*)"/, arr);
@@ -91,8 +95,6 @@ for file in $XML_FILES; do
         printf "\"duration_sec\":%f,", time_as_number;
         printf "\"status\":\"%s\",", status;
         printf "\"error_message\":\"%s\"", error_message;
-        
-        # 假定网络和控制台日志会被附加到报告中
         printf "}\n";
     }
     ' "$file")
